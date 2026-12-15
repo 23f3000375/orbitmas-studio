@@ -1,0 +1,22 @@
+# Environment & secrets
+.env
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local SQLite trace databases
+data/*.db
+data/*.db-wal
+data/*.db-shm
+*.db
+*.db-wal
+*.db-shm
+
+# Local uploader & OS files
+push_to_github.ps1
+.DS_Store
+Thumbs.db

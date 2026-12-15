@@ -1,0 +1,370 @@
+{
+  "run_id": "run_91737e69ed",
+  "parent_run_id": null,
+  "replayed_from_node": null,
+  "created_at": "2026-12-15T10:09:50.634985+00:00",
+  "provider_mode": "deterministic_sim",
+  "model_name": "orbitmas-sim-v1 (deterministic)",
+  "status": "completed",
+  "halt_reason": null,
+  "budget": {
+    "max_total_tokens": 6000,
+    "max_cost_usd": 0.015,
+    "max_steps": 8,
+    "max_critic_retries": 2,
+    "cost_per_1m_tokens_usd": 0.6
+  },
+  "total_tokens": 3155,
+  "total_cost_usd": 0.001893,
+  "total_duration_ms": 627.0,
+  "total_steps": 7,
+  "state": {
+    "task": "Schema omission self-heal task #1",
+    "scenario_mode": "critic_heal",
+    "plan_steps": [
+      "1. Inspect webhook ingestion path for replay & duplicate-delivery race conditions",
+      "2. Cross-check retry semantics against SLA & idempotency store invariants",
+      "3. Synthesize patched handler policy with deterministic rollback checks"
+    ],
+    "retrieved_facts": [
+      "[REF-101] Stripe/Razorpay webhook retries fire up to 72h on non-2xx responses without mutex lock.",
+      "[REF-204] Postgres unique constraint on (tenant_id, event_id) prevents double ledger credit.",
+      "[REF-309] SLA policy requires p99 ack < 250ms via async queue handoff before worker settlement."
+    ],
+    "draft_artifact": {
+      "root_cause": "Concurrent webhook retries bypass ledger deduplication when worker settlement exceeds 250ms.",
+      "remediation_steps": [
+        "Enforce atomic UPSERT on (tenant_id, event_id) idempotency key before queue publish",
+        "Acknowledge verified signatures within 80ms via HTTP 202 + dead-letter replay queue",
+        "Emit structured audit span on duplicate event suppression"
+      ],
+      "has_idempotency_key_check": true,
+      "evidence_refs": [
+        "[REF-101]",
+        "[REF-204]",
+        "[REF-309]"
+      ],
+      "risk_level": "high"
+    },
+    "critic_passed": true,
+    "critic_feedback": [],
+    "critic_attempts": 2,
+    "final_response": "Verified Remediation Brief (Risk: HIGH)\nRoot Cause: Concurrent webhook retries bypass ledger deduplication when worker settlement exceeds 250ms.\nAction Plan:\n- Enforce atomic UPSERT on (tenant_id, event_id) idempotency key before queue publish\n- Acknowledge verified signatures within 80ms via HTTP 202 + dead-letter replay queue\n- Emit structured audit span on duplicate event suppression\nGrounded Citations: [REF-101], [REF-204], [REF-309]"
+  },
+  "spans": [
+    {
+      "span_id": "sp_adcf5f48",
+      "step_index": 1,
+      "node_id": "planner",
+      "agent_role": "Task Architect",
+      "attempt": 1,
+      "status": "passed",
+      "start_ms": 0.0,
+      "duration_ms": 84.0,
+      "prompt_tokens": 290,
+      "completion_tokens": 145,
+      "total_tokens": 435,
+      "cumulative_tokens": 435,
+      "cost_usd": 0.000261,
+      "action_hash": "dc6ecb3a05ae",
+      "summary": "Generated 3-step verification DAG plan",
+      "output_payload": {
+        "plan_steps": [
+          "1. Inspect webhook ingestion path for replay & duplicate-delivery race conditions",
+          "2. Cross-check retry semantics against SLA & idempotency store invariants",
+          "3. Synthesize patched handler policy with deterministic rollback checks"
+        ]
+      }
+    },
+    {
+      "span_id": "sp_ebc8f79f",
+      "step_index": 2,
+      "node_id": "retriever",
+      "agent_role": "Evidence Retriever",
+      "attempt": 1,
+      "status": "passed",
+      "start_ms": 84.0,
+      "duration_ms": 112.0,
+      "prompt_tokens": 360,
+      "completion_tokens": 175,
+      "total_tokens": 535,
+      "cumulative_tokens": 970,
+      "cost_usd": 0.000321,
+      "action_hash": "67e36ccb6105",
+      "summary": "Retrieved 3 grounded architecture references",
+      "output_payload": {
+        "retrieved_facts": [
+          "[REF-101] Stripe/Razorpay webhook retries fire up to 72h on non-2xx responses without mutex lock.",
+          "[REF-204] Postgres unique constraint on (tenant_id, event_id) prevents double ledger credit.",
+          "[REF-309] SLA policy requires p99 ack < 250ms via async queue handoff before worker settlement."
+        ]
+      }
+    },
+    {
+      "span_id": "sp_0e32480c",
+      "step_index": 3,
+      "node_id": "executor",
+      "agent_role": "Solution Engineer",
+      "attempt": 1,
+      "status": "passed",
+      "start_ms": 196.0,
+      "duration_ms": 142.0,
+      "prompt_tokens": 480,
+      "completion_tokens": 235,
+      "total_tokens": 715,
+      "cumulative_tokens": 1685,
+      "cost_usd": 0.000429,
+      "action_hash": "dc3e2ae3655b",
+      "summary": "Drafted remediation (attempt #1, idempotency_guard=False)",
+      "output_payload": {
+        "root_cause": "Concurrent webhook retries bypass ledger deduplication under burst load.",
+        "remediation_steps": [
+          "Move payload parsing ahead of queue enqueue",
+          "Return HTTP 202 immediately after signature validation"
+        ],
+        "has_idempotency_key_check": false,
+        "evidence_refs": [
+          "[REF-101]"
+        ],
+        "risk_level": "high"
+      }
+    },
+    {
+      "span_id": "sp_dc28b475",
+      "step_index": 4,
+      "node_id": "critic",
+      "agent_role": "Deterministic Rubric Critic",
+      "attempt": 1,
+      "status": "retrying",
+      "start_ms": 338.0,
+      "duration_ms": 18.5,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "cumulative_tokens": 1685,
+      "cost_usd": 0.0,
+      "action_hash": "b21f10e5f4a4",
+      "summary": "Rubric rejected draft (missing_idempotency_guard, ungrounded_missing_evidence_refs) -> routing back to Executor",
+      "output_payload": {
+        "passed": false,
+        "issues": [
+          "missing_idempotency_guard",
+          "ungrounded_missing_evidence_refs"
+        ],
+        "attempt": 1
+      }
+    },
+    {
+      "span_id": "sp_5b042ef2",
+      "step_index": 5,
+      "node_id": "executor",
+      "agent_role": "Solution Engineer",
+      "attempt": 2,
+      "status": "passed",
+      "start_ms": 356.5,
+      "duration_ms": 156.0,
+      "prompt_tokens": 540,
+      "completion_tokens": 275,
+      "total_tokens": 815,
+      "cumulative_tokens": 2500,
+      "cost_usd": 0.000489,
+      "action_hash": "cad820f7f5a7",
+      "summary": "Drafted remediation (attempt #2, idempotency_guard=True)",
+      "output_payload": {
+        "root_cause": "Concurrent webhook retries bypass ledger deduplication when worker settlement exceeds 250ms.",
+        "remediation_steps": [
+          "Enforce atomic UPSERT on (tenant_id, event_id) idempotency key before queue publish",
+          "Acknowledge verified signatures within 80ms via HTTP 202 + dead-letter replay queue",
+          "Emit structured audit span on duplicate event suppression"
+        ],
+        "has_idempotency_key_check": true,
+        "evidence_refs": [
+          "[REF-101]",
+          "[REF-204]",
+          "[REF-309]"
+        ],
+        "risk_level": "high"
+      }
+    },
+    {
+      "span_id": "sp_bbdfd79c",
+      "step_index": 6,
+      "node_id": "critic",
+      "agent_role": "Deterministic Rubric Critic",
+      "attempt": 2,
+      "status": "passed",
+      "start_ms": 512.5,
+      "duration_ms": 18.5,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "cumulative_tokens": 2500,
+      "cost_usd": 0.0,
+      "action_hash": "7f134910191b",
+      "summary": "All 5 rubric gates passed (idempotency + citations verified)",
+      "output_payload": {
+        "passed": true,
+        "issues": [],
+        "attempt": 2
+      }
+    },
+    {
+      "span_id": "sp_dc883c50",
+      "step_index": 7,
+      "node_id": "synthesizer",
+      "agent_role": "Release Synthesizer",
+      "attempt": 1,
+      "status": "passed",
+      "start_ms": 531.0,
+      "duration_ms": 96.0,
+      "prompt_tokens": 460,
+      "completion_tokens": 195,
+      "total_tokens": 655,
+      "cumulative_tokens": 3155,
+      "cost_usd": 0.000393,
+      "action_hash": "f8de06572883",
+      "summary": "Compiled verified executive deployment brief",
+      "output_payload": {
+        "final_response": "Verified Remediation Brief (Risk: HIGH)\nRoot Cause: Concurrent webhook retries bypass ledger deduplication when worker settlement exceeds 250ms.\nAction Plan:\n- Enforce atomic UPSERT on (tenant_id, event_id) idempotency key before queue publish\n- Acknowledge verified signatures within 80ms via HTTP 202 + dead-letter replay queue\n- Emit structured audit span on duplicate event suppression\nGrounded Citations: [REF-101], [REF-204], [REF-309]"
+      }
+    }
+  ],
+  "checkpoints": {
+    "planner": {
+      "task": "Schema omission self-heal task #1",
+      "scenario_mode": "critic_heal",
+      "plan_steps": [
+        "1. Inspect webhook ingestion path for replay & duplicate-delivery race conditions",
+        "2. Cross-check retry semantics against SLA & idempotency store invariants",
+        "3. Synthesize patched handler policy with deterministic rollback checks"
+      ],
+      "retrieved_facts": [],
+      "draft_artifact": {},
+      "critic_passed": false,
+      "critic_feedback": [],
+      "critic_attempts": 0,
+      "final_response": null
+    },
+    "retriever": {
+      "task": "Schema omission self-heal task #1",
+      "scenario_mode": "critic_heal",
+      "plan_steps": [
+        "1. Inspect webhook ingestion path for replay & duplicate-delivery race conditions",
+        "2. Cross-check retry semantics against SLA & idempotency store invariants",
+        "3. Synthesize patched handler policy with deterministic rollback checks"
+      ],
+      "retrieved_facts": [
+        "[REF-101] Stripe/Razorpay webhook retries fire up to 72h on non-2xx responses without mutex lock.",
+        "[REF-204] Postgres unique constraint on (tenant_id, event_id) prevents double ledger credit.",
+        "[REF-309] SLA policy requires p99 ack < 250ms via async queue handoff before worker settlement."
+      ],
+      "draft_artifact": {},
+      "critic_passed": false,
+      "critic_feedback": [],
+      "critic_attempts": 0,
+      "final_response": null
+    },
+    "executor": {
+      "task": "Schema omission self-heal task #1",
+      "scenario_mode": "critic_heal",
+      "plan_steps": [
+        "1. Inspect webhook ingestion path for replay & duplicate-delivery race conditions",
+        "2. Cross-check retry semantics against SLA & idempotency store invariants",
+        "3. Synthesize patched handler policy with deterministic rollback checks"
+      ],
+      "retrieved_facts": [
+        "[REF-101] Stripe/Razorpay webhook retries fire up to 72h on non-2xx responses without mutex lock.",
+        "[REF-204] Postgres unique constraint on (tenant_id, event_id) prevents double ledger credit.",
+        "[REF-309] SLA policy requires p99 ack < 250ms via async queue handoff before worker settlement."
+      ],
+      "draft_artifact": {
+        "root_cause": "Concurrent webhook retries bypass ledger deduplication when worker settlement exceeds 250ms.",
+        "remediation_steps": [
+          "Enforce atomic UPSERT on (tenant_id, event_id) idempotency key before queue publish",
+          "Acknowledge verified signatures within 80ms via HTTP 202 + dead-letter replay queue",
+          "Emit structured audit span on duplicate event suppression"
+        ],
+        "has_idempotency_key_check": true,
+        "evidence_refs": [
+          "[REF-101]",
+          "[REF-204]",
+          "[REF-309]"
+        ],
+        "risk_level": "high"
+      },
+      "critic_passed": false,
+      "critic_feedback": [
+        "missing_idempotency_guard",
+        "ungrounded_missing_evidence_refs"
+      ],
+      "critic_attempts": 1,
+      "final_response": null
+    },
+    "critic": {
+      "task": "Schema omission self-heal task #1",
+      "scenario_mode": "critic_heal",
+      "plan_steps": [
+        "1. Inspect webhook ingestion path for replay & duplicate-delivery race conditions",
+        "2. Cross-check retry semantics against SLA & idempotency store invariants",
+        "3. Synthesize patched handler policy with deterministic rollback checks"
+      ],
+      "retrieved_facts": [
+        "[REF-101] Stripe/Razorpay webhook retries fire up to 72h on non-2xx responses without mutex lock.",
+        "[REF-204] Postgres unique constraint on (tenant_id, event_id) prevents double ledger credit.",
+        "[REF-309] SLA policy requires p99 ack < 250ms via async queue handoff before worker settlement."
+      ],
+      "draft_artifact": {
+        "root_cause": "Concurrent webhook retries bypass ledger deduplication when worker settlement exceeds 250ms.",
+        "remediation_steps": [
+          "Enforce atomic UPSERT on (tenant_id, event_id) idempotency key before queue publish",
+          "Acknowledge verified signatures within 80ms via HTTP 202 + dead-letter replay queue",
+          "Emit structured audit span on duplicate event suppression"
+        ],
+        "has_idempotency_key_check": true,
+        "evidence_refs": [
+          "[REF-101]",
+          "[REF-204]",
+          "[REF-309]"
+        ],
+        "risk_level": "high"
+      },
+      "critic_passed": true,
+      "critic_feedback": [],
+      "critic_attempts": 2,
+      "final_response": null
+    },
+    "synthesizer": {
+      "task": "Schema omission self-heal task #1",
+      "scenario_mode": "critic_heal",
+      "plan_steps": [
+        "1. Inspect webhook ingestion path for replay & duplicate-delivery race conditions",
+        "2. Cross-check retry semantics against SLA & idempotency store invariants",
+        "3. Synthesize patched handler policy with deterministic rollback checks"
+      ],
+      "retrieved_facts": [
+        "[REF-101] Stripe/Razorpay webhook retries fire up to 72h on non-2xx responses without mutex lock.",
+        "[REF-204] Postgres unique constraint on (tenant_id, event_id) prevents double ledger credit.",
+        "[REF-309] SLA policy requires p99 ack < 250ms via async queue handoff before worker settlement."
+      ],
+      "draft_artifact": {
+        "root_cause": "Concurrent webhook retries bypass ledger deduplication when worker settlement exceeds 250ms.",
+        "remediation_steps": [
+          "Enforce atomic UPSERT on (tenant_id, event_id) idempotency key before queue publish",
+          "Acknowledge verified signatures within 80ms via HTTP 202 + dead-letter replay queue",
+          "Emit structured audit span on duplicate event suppression"
+        ],
+        "has_idempotency_key_check": true,
+        "evidence_refs": [
+          "[REF-101]",
+          "[REF-204]",
+          "[REF-309]"
+        ],
+        "risk_level": "high"
+      },
+      "critic_passed": true,
+      "critic_feedback": [],
+      "critic_attempts": 2,
+      "final_response": "Verified Remediation Brief (Risk: HIGH)\nRoot Cause: Concurrent webhook retries bypass ledger deduplication when worker settlement exceeds 250ms.\nAction Plan:\n- Enforce atomic UPSERT on (tenant_id, event_id) idempotency key before queue publish\n- Acknowledge verified signatures within 80ms via HTTP 202 + dead-letter replay queue\n- Emit structured audit span on duplicate event suppression\nGrounded Citations: [REF-101], [REF-204], [REF-309]"
+    }
+  }
+}

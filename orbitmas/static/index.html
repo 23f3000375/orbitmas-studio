@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OrbitMAS Studio — Multi-Agent DAG & Trace Replay</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>OrbitMAS Studio</h1>
+        <p>Stateful Multi-Agent DAG Orchestrator &bull; Budget Circuit Breakers &bull; SQLite Checkpoint Replay</p>
+      </div>
+    </div>
+    <div class="health-pill" id="healthPill">Checking Runtime...</div>
+  </header>
+
+  <main class="workspace">
+    <section class="panel controls-panel">
+      <h2>Workflow Dispatch &amp; Guardrails</h2>
+      <label class="field-label" for="taskInput">Engineering Task Prompt</label>
+      <textarea id="taskInput" rows="3">Audit multi-tenant billing webhook handler for idempotency gaps and generate patched SLA policy.</textarea>
+
+      <div class="preset-row">
+        <button class="chip active" data-mode="critic_heal">Self-Healing Critic Retry</button>
+        <button class="chip" data-mode="clean">Clean 1-Pass DAG</button>
+        <button class="chip chip-warn" data-mode="runaway_loop">Fault: Runaway Loop Arrest</button>
+      </div>
+
+      <div class="grid-3">
+        <div>
+          <label class="field-label" for="maxTokens">Max Token Ceiling</label>
+          <input id="maxTokens" type="number" value="6000" min="500" max="100000" />
+        </div>
+        <div>
+          <label class="field-label" for="maxSteps">Max DAG Steps</label>
+          <input id="maxSteps" type="number" value="8" min="2" max="30" />
+        </div>
+        <div>
+          <label class="field-label" for="maxRetries">Max Critic Retries</label>
+          <input id="maxRetries" type="number" value="2" min="0" max="5" />
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <label class="toggle-label">
+          <input type="checkbox" id="liveLlmToggle" />
+          <span>Use Live Groq / OpenAI Key (if configured)</span>
+        </label>
+        <button id="runBtn" class="primary-btn">Execute Workflow (SSE Stream)</button>
+      </div>
+    </section>
+
+    <section class="panel dag-panel">
+      <div class="panel-header">
+        <h2>Live Stateful DAG &amp; Budget Telemetry</h2>
+        <span class="status-badge" id="runStatusBadge">IDLE</span>
+      </div>
+
+      <div class="dag-nodes" id="dagNodes">
+        <div class="dag-node" data-node="planner">
+          <span class="node-step">01</span>
+          <strong>Planner</strong>
+          <small>Task Architect</small>
+        </div>
+        <div class="dag-arrow">&rarr;</div>
+        <div class="dag-node" data-node="retriever">
+          <span class="node-step">02</span>
+          <strong>Retriever</strong>
+          <small>Grounded Refs</small>
+        </div>
+        <div class="dag-arrow">&rarr;</div>
+        <div class="dag-node" data-node="executor">
+          <span class="node-step">03</span>
+          <strong>Executor</strong>
+          <small>Solution Draft</small>
+        </div>
+        <div class="dag-arrow">&harr;</div>
+        <div class="dag-node" data-node="critic">
+          <span class="node-step">04</span>
+          <strong>Rubric Critic</strong>
+          <small>0-Token Verifier</small>
+        </div>
+        <div class="dag-arrow">&rarr;</div>
+        <div class="dag-node" data-node="synthesizer">
+          <span class="node-step">05</span>
+          <strong>Synthesizer</strong>
+          <small>Release Brief</small>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <span>Tokens Used / Budget</span>
+          <strong id="kpiTokens">0 / 6,000</strong>
+          <div class="meter"><div class="meter-fill" id="tokenMeter"></div></div>
+        </div>
+        <div class="kpi-card">
+          <span>Est. Run Cost (USD)</span>
+          <strong id="kpiCost">$0.00000</strong>
+        </div>
+        <div class="kpi-card">
+          <span>End-to-End Latency</span>
+          <strong id="kpiLatency">0 ms</strong>
+        </div>
+        <div class="kpi-card">
+          <span>Checkpoint Replay</span>
+          <button id="replayBtn" class="secondary-btn" disabled>Fork &amp; Replay @ Executor</button>
+        </div>
+      </div>
+
+      <div id="haltAlert" class="halt-alert hidden"></div>
+    </section>
+
+    <section class="split-bottom">
+      <div class="panel spans-panel">
+        <h2>Execution Span Waterfall</h2>
+        <div id="spanList" class="span-list">
+          <p class="empty-hint">Trigger a workflow run to inspect per-node spans, action fingerprints, and critic feedback.</p>
+        </div>
+      </div>
+
+      <div class="panel output-panel">
+        <h2>Verified Output &amp; SQLite Run History</h2>
+        <pre id="finalOutput" class="code-box">Awaiting workflow execution...</pre>
+        <h3>Recent Persisted Runs (SQLite WAL)</h3>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

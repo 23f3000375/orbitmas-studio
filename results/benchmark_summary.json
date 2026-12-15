@@ -1,0 +1,26 @@
+[
+  {
+    "architecture": "Unbounded ReAct Loop",
+    "overall_pass_pct": 33.3,
+    "solvable_pass_pct": 45.5,
+    "loop_arrest_pct": 0.0,
+    "avg_tokens_all": 4866,
+    "avg_tokens_fault": 11750
+  },
+  {
+    "architecture": "Linear 1-Pass Chain",
+    "overall_pass_pct": 33.3,
+    "solvable_pass_pct": 45.5,
+    "loop_arrest_pct": 100.0,
+    "avg_tokens_all": 1951,
+    "avg_tokens_fault": 1740
+  },
+  {
+    "architecture": "OrbitMAS Stateful DAG",
+    "overall_pass_pct": 73.3,
+    "solvable_pass_pct": 100.0,
+    "loop_arrest_pct": 100.0,
+    "avg_tokens_all": 2745,
+    "avg_tokens_fault": 2510
+  }
+]
